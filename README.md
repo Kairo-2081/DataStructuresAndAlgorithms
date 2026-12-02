@@ -36,6 +36,7 @@ Each topic folder holds the assignment PDF next to the code written for it.
 - [Topics](#topics)
 - [Topic map](#topic-map)
 - [Results](#results)
+- [Benchmarks](#benchmarks)
 - [Flows](#flows)
 - [Repository layout](#repository-layout)
 - [Build and run](#build-and-run)
@@ -111,6 +112,39 @@ The first 22 lines for `binomial_heap_sample_io/test_01`.
 
 <img src="./.github/assets/readme/dsa-binomial.jpg" alt="Terminal output of the binomial heap: printing empty heaps, find-min, insert and extract-min" width="100%" />
 
+## Benchmarks
+
+How fast my AVL tree (`AVL Trees/2405010/AVLTree.h`) is, next to `std::set`, the red-black tree in
+the C++ standard library. Each number is nanoseconds per operation on shuffled keys, the median of
+five runs.
+
+| Keys | Tree | Insert | Find | Erase |
+| --- | --- | ---: | ---: | ---: |
+| 10,000 | AVLTree | 112 ns | **68 ns** | 109 ns |
+| | std::set | 73 ns | 73 ns | 105 ns |
+| 100,000 | AVLTree | 258 ns | **204 ns** | 270 ns |
+| | std::set | 158 ns | 247 ns | 252 ns |
+| 1,000,000 | AVLTree | 642 ns | **575 ns** | 656 ns |
+| | std::set | 431 ns | 678 ns | 588 ns |
+
+**Finds are faster than `std::set` at every size**: 15% faster at a million keys in this run, and
+33% in an earlier one. An AVL tree keeps a stricter balance than a red-black tree, so it is
+shorter and a search visits fewer nodes. The price is paid on writes: keeping that balance takes
+more rotations, so inserts and erases are slower. Every operation stays well under a microsecond
+at a million keys.
+
+Measured on 2 December 2026 with g++ 13.3 (`-O2`) on a 2.3 GHz Intel Xeon.
+
+### Run it yourself
+
+```bash
+./bench/run.sh      # median of 3 runs
+./bench/run.sh 5    # median of 5 runs
+```
+
+[`bench/avl_bench.cpp`](bench/avl_bench.cpp) uses the tree from the assignment unchanged and checks
+that every key it inserted is found.
+
 ## Flows
 
 ### Edit distance
@@ -161,6 +195,7 @@ flowchart LR
 - Files next to the PDF, and in folders such as `codes_student/`, are the starter code supplied with the assignment.
 - My solutions are the subfolders named `2405010` (my student ID). In `Hashing/`, `Graphs/`, `Binomial Heaps/` and `Divide and Conquer/` the solution is a single file named `2405010.cpp` (or similar) in the folder itself.
 - Sample inputs and expected outputs live in `in_*.txt` / `out_*.txt` files and in folders such as `binomial_heap_sample_io/` and `Sample IO/`.
+- `bench/` holds the AVL tree benchmark (see [Benchmarks](#benchmarks)).
 
 ## Build and run
 
