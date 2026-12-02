@@ -156,7 +156,7 @@ machine as [Benchmarks](#benchmarks), always next to `std::set`.
 | Insert | 642 ns (std::set: 431) | **as fast as std::set or faster** | `insertHelper` recurses to the leaf, then rewrites the child pointer and recomputes the height of **every** ancestor on the way back, even after the tree is balanced again. An insert needs at most one rotation. Stop climbing as soon as a node's height doesn't change, and do the walk iteratively, with a stack of parents. |
 | Erase | 656 ns (std::set: 588) | **as fast as std::set or faster** | The same early stop. An erase can need a rotation at more than one level, so stop only once a height and a balance are both unchanged. |
 | Allocation cost | One `new` per insert, one `delete` per erase | **Nodes from a pool** | Allocate nodes from a block arena with a free list. That cuts the `malloc` cost and keeps nodes close together in memory, which also helps finds. |
-| Find | 575 ns, 15% faster than std::set | **keep the lead** | Already ahead: the stricter AVL balance makes a shorter tree. Pass the key by `const T&` instead of by value (as `insertHelper` does today) and keep `find` iterative. |
+| Find | 575 ns, 15% faster than std::set | **keep the lead** | Already ahead: the stricter AVL balance makes a shorter tree. `findHelper` is recursive; a plain loop removes the call overhead. Also pass the key to `insertHelper` by `const T&`; today it is copied at every level. |
 
 Each change has to keep `bench/avl_bench.cpp`'s check that every inserted key is found.
 
